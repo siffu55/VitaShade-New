@@ -2,12 +2,12 @@ package com.vitashade.assistant;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.content.Intent;
 import android.net.Uri;
-import android.webkit.ValueCallback;
 
 public class MainActivity extends Activity {
 
@@ -25,20 +25,16 @@ public class MainActivity extends Activity {
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setAllowFileAccess(true);
+                webView.setWebViewClient(new WebViewClient());
 
-        webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(
                     WebView view,
-                    ValueCallback<Uri[]> filePathCallback,
-                    FileChooserParams fileChooserParams) {
+                    ValueCallback<Uri[]> callback,
+                    FileChooserParams params) {
 
-                if (uploadMessage != null) {
-                    uploadMessage.onReceiveValue(null);
-                }
-
-                uploadMessage = filePathCallback;
+                uploadMessage = callback;
 
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
