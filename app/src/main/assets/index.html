@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VITA Shade Assistant</title>
+
+<style>
+body {
+    font-family: sans-serif;
+    background: #f3f5f7;
+    padding: 18px;
+    color: #263238;
+}
+.container {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+}
+h2 { text-align: center; color: #176b68; }
+button {
+    background: #176b68;
+    color: white;
+    border: 0;
+    padding: 13px;
+    border-radius: 9px;
+    width: 100%;
+    margin-top: 12px;
+    font-size: 16px;
+}
+select, input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    box-sizing: border-box;
+}
+#preview {
+    width: 100%;
+    margin-top: 15px;
+    border-radius: 10px;
+}
+#result {
+    margin-top: 18px;
+    padding: 15px;
+    background: #e8f2ef;
+    border-radius: 10px;
+    text-align: center;
+}
+.note {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.8;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>VITA Shade Assistant</h2>
+<p>تخمین رنگ دندان با تصویر</p>
+
+<input type="file" id="photo" accept="image/*">
+
+<img id="preview" style="display:none">
+
+<label>ناحیه دندان:</label>
+<select id="zone">
+<option value="middle">میانی</option>
+<option value="cervical">گردنی</option>
+<option value="incisal">لبه برنده</option>
+</select>
+
+<button onclick="analyze()">تحلیل رنگ</button>
+
+<div id="result">ابتدا عکس دندان را انتخاب کنید.</div>
+
+<p class="note">
+این برنامه فقط تخمین آموزشی از رنگ پیکسل‌های عکس موبایل ارائه می‌دهد.
+نور، دوربین، بازتاب سطح و نمایشگر می‌توانند نتیجه را تغییر دهند.
+این ابزار جایگزین تب رنگ فیزیکی VITA یا دستگاه رنگ‌سنج نیست.
+</p>
+</div>
+
+<script>
+const photo = document.getElementById("photo");
+const preview = document.getElementById("preview");
+
+photo.addEventListener("change", function() {
+    if (!this.files || !this.files[0]) return;
+    preview.src = URL.createObjectURL(this.files[0]);
+    preview.style.display = "block";
+    document.getElementById("result").innerText = "عکس انتخاب شد.";
+});
+
+function analyze() {
+    if (!preview.src || !preview.complete) {
+        alert("ابتدا عکس انتخاب کنید");
+        return;
+    }
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = preview.naturalWidth;
+    canvas.height = preview.naturalHeight;
+
+    ctx.drawImage(preview, 0, 0);
+
+    const x = Math.floor(canvas.width / 2);
+    const y = Math.floor(canvas.height / 2);
+    const pixel = ctx.getImageData(x, y, 1, 1).data;
+
+    const r = pixel[0], g = pixel[1], b = pixel[2];
+
+    const shades = [
+        ["A1", 225, 205, 170],
+        ["A2", 210, 185, 145],
+        ["A3", 190, 155, 115],
+        ["A3.5", 175, 135, 100],
+        ["A4", 150, 110, 80],
+        ["B1", 235, 220, 185],
+        ["B2", 220, 200, 160],
+        ["B3", 195, 170, 130],
+        ["B4", 170, 140, 100],
+        ["C1", 205, 195, 175],
+        ["C2", 185, 175, 155],
+        ["C3", 160, 150, 130],
+        ["C4", 135, 125, 105],
+        ["D2", 200, 180, 155],
+        ["D3", 175, 150, 125],
+        ["D4", 150, 125, 100]
+    ];
+
+    let best = "";
+    let min = Infinity;
+
+    for (const s of shades) {
+        const d = Math.sqrt(
+            (r-s[1])**2 + (g-s[2])**2 + (b-s[3])**2
+        );
+        if (d < min) {
+            min = d;
+            best = s[0];
+        }
+    }
+
+    document.getElementById("result").innerHTML =
+        "<h3>رنگ تخمینی: " + best + "</h3>" +
+        "<p>RGB: " + r + ", " + g + ", " + b + "</p>";
+}
+</script>
+</body>
+</html>
